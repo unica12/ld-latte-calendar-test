@@ -37,6 +37,32 @@ const messages = {
   showMore: (total: number) => `+ ещё ${total}`,
 }
 
+const formats = {
+  weekdayFormat: (date: Date) => format(date, 'EEEEEE', { locale: ru }),
+  dayFormat: (date: Date) => format(date, 'dd EEEEEE', { locale: ru }),
+}
+
+const MIN_TIME = new Date(2024, 0, 1, 8, 0, 0)
+const MAX_TIME = new Date(2024, 0, 1, 22, 0, 0)
+
+function slotPropGetter(date: Date) {
+  const now = new Date()
+  const isCurrentHour =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate() &&
+    date.getHours() === now.getHours()
+
+  if (isCurrentHour) {
+    return {
+      style: {
+        backgroundColor: 'rgba(134, 239, 172, 0.25)',
+      },
+    }
+  }
+  return {}
+}
+
 export interface CalendarEvent {
   id: string
   title: string
@@ -130,6 +156,9 @@ export function Calendar({ reloadSignal, onSelectSlot, onSelectEvent }: Calendar
         localizer={localizer}
         culture="ru"
         messages={messages}
+        formats={formats}
+        min={MIN_TIME}
+        max={MAX_TIME}
         events={events}
         startAccessor="start"
         endAccessor="end"
@@ -142,6 +171,7 @@ export function Calendar({ reloadSignal, onSelectSlot, onSelectEvent }: Calendar
         onSelectSlot={onSelectSlot}
         onSelectEvent={onSelectEvent}
         eventPropGetter={eventPropGetter}
+        slotPropGetter={slotPropGetter}
         style={{ height: '100%' }}
       />
     </div>

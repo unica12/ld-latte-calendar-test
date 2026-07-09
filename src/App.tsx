@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { SlotInfo } from 'react-big-calendar'
+import { CalendarDays } from 'lucide-react'
 import { Calendar, type CalendarEvent } from '@/components/Calendar'
 import { MeetingDialog } from '@/components/MeetingDialog'
 import { MeetingDetails } from '@/components/MeetingDetails'
@@ -18,11 +19,16 @@ function App() {
 
   return (
     <div className="flex h-screen flex-col bg-white">
-      <header className="border-b border-border px-6 py-4">
-        <h1 className="text-xl font-medium text-foreground">Календарь встреч LD LATTE</h1>
-        <p className="text-sm text-muted-foreground">
-          Общий календарь встреч сотрудников компании
-        </p>
+      <header className="flex items-center gap-3 border-b border-border px-6 py-4">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+          <CalendarDays className="size-5 text-primary" />
+        </div>
+        <div>
+          <h1 className="text-xl font-medium text-foreground">Календарь встреч LD LATTE</h1>
+          <p className="text-sm text-muted-foreground">
+            Общий календарь встреч сотрудников компании
+          </p>
+        </div>
       </header>
       <main className="flex-1 overflow-hidden p-6">
         <Calendar
