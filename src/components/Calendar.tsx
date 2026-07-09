@@ -56,6 +56,7 @@ export function Calendar({ reloadSignal, onSelectSlot, onSelectEvent }: Calendar
   const [date, setDate] = useState(new Date())
   const [meetings, setMeetings] = useState<Meeting[]>([])
   const [loading, setLoading] = useState(true)
+  const [initialLoad, setInitialLoad] = useState(true)
 
   const range = useMemo(() => {
     if (view === Views.DAY) {
@@ -75,7 +76,10 @@ export function Calendar({ reloadSignal, onSelectSlot, onSelectEvent }: Calendar
         if (!cancelled) setMeetings(data)
       })
       .finally(() => {
-        if (!cancelled) setLoading(false)
+        if (!cancelled) {
+          setLoading(false)
+          setInitialLoad(false)
+        }
       })
     return () => {
       cancelled = true
@@ -106,11 +110,20 @@ export function Calendar({ reloadSignal, onSelectSlot, onSelectEvent }: Calendar
     }
   }, [])
 
+  if (initialLoad) {
+    return (
+      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+        Загружаем календарь…
+      </div>
+    )
+  }
+
   return (
     <div className="relative h-full">
-      {loading && (
-        <div className="absolute right-2 top-2 z-10 text-xs text-muted-foreground">
-          Загрузка…
+      {!loading && events.length === 0 && (
+        <div className="pointer-events-none absolute inset-x-0 top-24 z-10 text-center text-sm text-muted-foreground">
+          {view === Views.DAY ? 'На этот день' : 'На этой неделе'} встреч нет. Кликните по
+          свободному слоту, чтобы создать первую.
         </div>
       )}
       <BigCalendar
