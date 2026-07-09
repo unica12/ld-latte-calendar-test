@@ -2,12 +2,7 @@ import { useEffect, useState } from 'react'
 import type { SlotInfo } from 'react-big-calendar'
 import { Calendar, type CalendarEvent } from '@/components/Calendar'
 import { MeetingDialog } from '@/components/MeetingDialog'
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { MeetingDetails } from '@/components/MeetingDetails'
 import { fetchEmployees } from '@/lib/supabase'
 import type { Employee } from '@/types'
 
@@ -45,19 +40,13 @@ function App() {
         onCreated={() => setReloadSignal((signal) => signal + 1)}
       />
 
-      <Dialog
+      <MeetingDetails
         open={selectedEvent !== null}
         onOpenChange={(open) => !open && setSelectedEvent(null)}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{selectedEvent?.title}</DialogTitle>
-          </DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            Детали встречи будут добавлены на следующем шаге.
-          </p>
-        </DialogContent>
-      </Dialog>
+        event={selectedEvent}
+        employees={employees}
+        onDeleted={() => setReloadSignal((signal) => signal + 1)}
+      />
     </div>
   )
 }
