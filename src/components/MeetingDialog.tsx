@@ -105,12 +105,15 @@ export function MeetingDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="flex max-h-[85vh] w-full flex-col overflow-hidden sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Новая встреча</DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-2">
+        <form
+          onSubmit={handleSubmit}
+          className="flex min-w-0 flex-col gap-4 overflow-y-auto"
+        >
+          <div className="flex min-w-0 flex-col gap-2">
             <Label htmlFor="meeting-title">Название</Label>
             <Input
               id="meeting-title"
@@ -120,7 +123,7 @@ export function MeetingDialog({
             />
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <Label>Участники</Label>
             <EmployeeSelect
               employees={employees}
@@ -129,7 +132,7 @@ export function MeetingDialog({
             />
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex min-w-0 flex-col gap-2">
             <Label htmlFor="meeting-date">Дата</Label>
             <Input
               id="meeting-date"
@@ -139,8 +142,8 @@ export function MeetingDialog({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="flex flex-col gap-2">
+          <div className="grid min-w-0 grid-cols-2 gap-4">
+            <div className="flex min-w-0 flex-col gap-2">
               <Label htmlFor="meeting-start">Начало</Label>
               <Input
                 id="meeting-start"
@@ -149,7 +152,7 @@ export function MeetingDialog({
                 onChange={(e) => setStartTime(e.target.value)}
               />
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex min-w-0 flex-col gap-2">
               <Label htmlFor="meeting-end">Окончание</Label>
               <Input
                 id="meeting-end"
@@ -160,9 +163,9 @@ export function MeetingDialog({
             </div>
           </div>
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p className="text-sm break-words text-red-600">{error}</p>}
 
-          <DialogFooter>
+          <DialogFooter className="static mx-0 mt-0 mb-0 border-t-0 bg-transparent p-0 pt-2">
             <Button type="submit" disabled={submitting}>
               {submitting ? 'Создаём…' : 'Создать встречу'}
             </Button>
