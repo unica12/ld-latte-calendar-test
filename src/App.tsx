@@ -1,18 +1,60 @@
-import { useEffect } from 'react'
-import { fetchEmployees, fetchMeetings } from '@/lib/supabase'
+import { useState } from 'react'
+import type { SlotInfo } from 'react-big-calendar'
+import { Calendar, type CalendarEvent } from '@/components/Calendar'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 
 function App() {
-  useEffect(() => {
-    const from = new Date()
-    from.setDate(from.getDate() - 30)
-    const to = new Date()
-    to.setDate(to.getDate() + 30)
+  const [reloadSignal] = useState(0)
+  const [createSlot, setCreateSlot] = useState<SlotInfo | null>(null)
+  const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null)
 
-    fetchEmployees().then((employees) => console.log('employees', employees))
-    fetchMeetings(from, to).then((meetings) => console.log('meetings', meetings))
-  }, [])
+  return (
+    <div className="flex h-screen flex-col bg-white">
+      <header className="border-b border-border px-6 py-4">
+        <h1 className="text-xl font-medium text-foreground">Календарь встреч LD LATTE</h1>
+        <p className="text-sm text-muted-foreground">
+          Общий календарь встреч сотрудников компании
+        </p>
+      </header>
+      <main className="flex-1 overflow-hidden p-6">
+        <Calendar
+          reloadSignal={reloadSignal}
+          onSelectSlot={setCreateSlot}
+          onSelectEvent={setSelectedEvent}
+        />
+      </main>
 
-  return <h1>Hello world</h1>
+      <Dialog open={createSlot !== null} onOpenChange={(open) => !open && setCreateSlot(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Новая встреча</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Форма создания встречи будет добавлена на следующем шаге.
+          </p>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={selectedEvent !== null}
+        onOpenChange={(open) => !open && setSelectedEvent(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{selectedEvent?.title}</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">
+            Детали встречи будут добавлены на следующем шаге.
+          </p>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
 }
 
 export default App
