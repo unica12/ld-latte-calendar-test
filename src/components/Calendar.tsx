@@ -9,6 +9,7 @@ import {
 import { format, parse, startOfWeek, endOfWeek, getDay, startOfDay, endOfDay } from 'date-fns'
 import { ru } from 'date-fns/locale'
 import { fetchMeetings } from '@/lib/supabase'
+import { useIsMobile } from '@/lib/useIsMobile'
 import type { Meeting } from '@/types'
 import { meetingColor } from '@/lib/colors'
 
@@ -77,11 +78,15 @@ interface CalendarProps {
 }
 
 export function Calendar({ reloadSignal, onSelectSlot, onSelectEvent }: CalendarProps) {
+  const isMobile = useIsMobile()
   const [view, setView] = useState<View>(Views.WEEK)
   const [date, setDate] = useState(new Date())
   const [meetings, setMeetings] = useState<Meeting[]>([])
-  const [loading, setLoading] = useState(true)
   const [initialLoad, setInitialLoad] = useState(true)
+
+  useEffect(() => {
+    if (isMobile) setView(Views.DAY)
+  }, [isMobile])
 
   const range = useMemo(() => {
     if (view === Views.DAY) {
@@ -95,16 +100,12 @@ export function Calendar({ reloadSignal, onSelectSlot, onSelectEvent }: Calendar
 
   useEffect(() => {
     let cancelled = false
-    setLoading(true)
     fetchMeetings(range.from, range.to)
       .then((data) => {
         if (!cancelled) setMeetings(data)
       })
       .finally(() => {
-        if (!cancelled) {
-          setLoading(false)
-          setInitialLoad(false)
-        }
+        if (!cancelled) setInitialLoad(false)
       })
     return () => {
       cancelled = true
@@ -145,12 +146,6 @@ export function Calendar({ reloadSignal, onSelectSlot, onSelectEvent }: Calendar
 
   return (
     <div className="relative h-full">
-      {!loading && events.length === 0 && (
-        <div className="pointer-events-none absolute inset-x-0 top-24 z-10 text-center text-sm text-muted-foreground">
-          {view === Views.DAY ? 'На этот день' : 'На этой неделе'} встреч нет. Кликните по
-          свободному слоту, чтобы создать первую.
-        </div>
-      )}
       <BigCalendar
         localizer={localizer}
         culture="ru"
