@@ -1,17 +1,25 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { SlotInfo } from 'react-big-calendar'
 import { Calendar, type CalendarEvent } from '@/components/Calendar'
+import { MeetingDialog } from '@/components/MeetingDialog'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { fetchEmployees } from '@/lib/supabase'
+import type { Employee } from '@/types'
 
 function App() {
-  const [reloadSignal] = useState(0)
+  const [employees, setEmployees] = useState<Employee[]>([])
+  const [reloadSignal, setReloadSignal] = useState(0)
   const [createSlot, setCreateSlot] = useState<SlotInfo | null>(null)
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null)
+
+  useEffect(() => {
+    fetchEmployees().then(setEmployees)
+  }, [])
 
   return (
     <div className="flex h-screen flex-col bg-white">
@@ -29,16 +37,13 @@ function App() {
         />
       </main>
 
-      <Dialog open={createSlot !== null} onOpenChange={(open) => !open && setCreateSlot(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Новая встреча</DialogTitle>
-          </DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            Форма создания встречи будет добавлена на следующем шаге.
-          </p>
-        </DialogContent>
-      </Dialog>
+      <MeetingDialog
+        open={createSlot !== null}
+        onOpenChange={(open) => !open && setCreateSlot(null)}
+        slotInfo={createSlot}
+        employees={employees}
+        onCreated={() => setReloadSignal((signal) => signal + 1)}
+      />
 
       <Dialog
         open={selectedEvent !== null}
