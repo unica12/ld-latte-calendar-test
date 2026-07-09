@@ -1,32 +1,59 @@
-# React + TypeScript + Vite
+# Календарь встреч LD LATTE
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Внутренний календарь встреч компании: сотрудники добавляют встречи с несколькими
+участниками, все видят чужие встречи, система не даёт создать встречу, если у
+любого из участников уже есть встреча в это же время.
 
-Currently, two official plugins are available:
+**Живой деплой**: TODO — вставить ссылку после деплоя на Beget
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Стек и почему
 
-## React Compiler
+- **Vite + React 18 + TypeScript** — быстрый старт, знакомый стек
+- **shadcn/ui + Tailwind CSS** — минималистичный UI без лишней вёрстки с нуля
+- **react-big-calendar** — готовый календарный компонент (week/day view)
+- **Supabase (Postgres + REST)** — бэкенд и БД без написания своего API
+- **date-fns** (+ `date-fns/locale/ru`) — форматирование дат и локализация календаря
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Стек выбран как уже отработанный на другом проекте — минимум времени на настройку,
+максимум — на логику самого задания.
 
-## Expanding the Oxlint configuration
+## Проверка конфликтов
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+При создании встречи клиент до отправки запрашивает у Supabase все встречи, у
+которых `participant_ids` пересекается (`overlaps`) с выбранными участниками и
+временной интервал пересекается по формуле `start < B.end AND end > B.start`.
+Если находится хотя бы одна такая встреча — показываем сообщение вида
+`Конфликт: у [Имя] уже есть встреча "Название" с 10:00 до 11:00` и не даём
+создать встречу. Соприкосновение слотов (`11:00–12:00` сразу после `10:00–11:00`)
+конфликтом не считается — проверено вручную созданием встык.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+## Что сознательно не сделано
+
+- Авторизация — не требовалась в ТЗ, любой может добавить встречу от чьего угодно имени
+- Редактирование существующих встреч (только создание и удаление)
+- Повторяющиеся встречи, уведомления, приглашения, часовые пояса
+- Мобильная адаптация — desktop-first вёрстка
+
+## Что бы доделал в продакшн
+
+- Авторизацию через Supabase Auth (magic link)
+- Редактирование существующих встреч
+- Поддержку часовых поясов
+- Повторяющиеся встречи и уведомления участникам
+
+## Локальный запуск
+
+```bash
+npm install
+cp .env.example .env   # вписать VITE_SUPABASE_URL и VITE_SUPABASE_ANON_KEY
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+SQL-схема и сиды сотрудников — в [`supabase/schema.sql`](./supabase/schema.sql),
+выполняются в SQL Editor проекта Supabase.
+
+## Сборка
+
+```bash
+npm run build   # собирает dist/, готов к раздаче статикой
+```
