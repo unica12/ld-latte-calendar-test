@@ -8,7 +8,6 @@ import {
 } from 'react-big-calendar'
 import { format, parse, startOfWeek, endOfWeek, getDay, startOfDay, endOfDay } from 'date-fns'
 import { ru } from 'date-fns/locale'
-import 'react-big-calendar/lib/css/react-big-calendar.css'
 import { fetchMeetings } from '@/lib/supabase'
 import type { Meeting } from '@/types'
 import { meetingColor } from '@/lib/colors'
